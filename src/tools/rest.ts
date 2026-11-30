@@ -48,8 +48,8 @@ export const restOperationCount = restManifest.operationCount;
 export const restSchemaVersion = restManifest.schemaVersion;
 
 const PAYMENT_TOOLS = new Set([
-  "quickfile_rest_client_payment_post",
-  "quickfile_rest_supplier_payment_post",
+  "quickfile_rest_payments_client_post",
+  "quickfile_rest_payments_supplier_post",
 ]);
 const GUARD_WINDOW_DAYS = 7;
 const GUARD_PAGE_SIZE = 100;
@@ -242,7 +242,7 @@ export async function handleRestTool(
         const matches = await findMatchingUntaggedLines(
           getApiClient(args.account as string),
           body,
-          toolName === "quickfile_rest_supplier_payment_post" ? "out" : "in",
+          toolName === "quickfile_rest_payments_supplier_post" ? "out" : "in",
         );
         if (matches.length > 0) {
           return errorResult(
