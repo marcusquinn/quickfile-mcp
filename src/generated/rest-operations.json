@@ -2,11 +2,11 @@
   "source": "https://api-beta.quickfile.co.uk/api-docs/v2",
   "schemaVersion": "v2",
   "operationCount": 79,
-  "operationsSha256": "29547cd93689d71544964ee2a862d9c37c57cdc91af212adb78f3563758abc18",
+  "operationsSha256": "54844d856f771a834e707b5e815a6f2f0fdec927905751095cca74c5f9d91d64",
   "operations": [
     {
       "name": "quickfile_rest_account_me",
-      "operationId": "Account_Me",
+      "operationId": "AccountMe",
       "group": "Account",
       "summary": "Get the business details for the connected user, e.g. business name, type, address, year end date, vat status and account size statistics.",
       "method": "GET",
@@ -19,94 +19,8 @@
       }
     },
     {
-      "name": "quickfile_rest_bank_accounts",
-      "operationId": "Bank_Accounts",
-      "group": "Bank",
-      "summary": "Returns a list of bank accounts with optional nominal code and type filtering",
-      "method": "GET",
-      "path": "/bank_accounts",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "object",
-            "properties": {
-              "nominal_code": {
-                "type": "integer",
-                "format": "int32",
-                "description": "Nominal code"
-              },
-              "types": {
-                "type": "array",
-                "description": "List of account types to be returned. E.g. current, petty, buildingsoc, loan, merchant, equity, creditcard, reserve",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "include_hidden": {
-                "type": "boolean",
-                "description": "Show hidden bank accounts. Default is false."
-              },
-              "include_consents": {
-                "type": "boolean",
-                "description": "Show Open Banking consents. Default is false."
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "required": [],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_bank_balances",
-      "operationId": "Bank_Balances",
-      "group": "Bank",
-      "summary": "Returns a bank balance",
-      "method": "GET",
-      "path": "/bank_accounts/{id}/balance",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Bank account id"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "pathParams"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_bank_banks",
-      "operationId": "Bank_Banks",
-      "group": "Bank",
-      "summary": "Returns a list of supported banks",
-      "method": "GET",
-      "path": "/banks",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "required": [],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_bank_create_account",
-      "operationId": "Bank_CreateAccount",
+      "name": "quickfile_rest_banks_create_account",
+      "operationId": "BanksCreateAccount",
       "group": "Bank",
       "summary": "Create a new bank account",
       "method": "POST",
@@ -118,8 +32,8 @@
             "type": "object",
             "required": [
               "bank_name_id",
-              "type",
-              "name"
+              "name",
+              "type"
             ],
             "properties": {
               "bank_name_id": {
@@ -129,10 +43,12 @@
               },
               "type": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Account type. E.g. current, petty, buildingsoc, loan, merchant, creditcard, reserve"
               },
               "name": {
                 "type": "string",
+                "minLength": 1,
                 "description": "A name for this bank account"
               },
               "currency": {
@@ -178,15 +94,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_bank_create_transaction",
-      "operationId": "Bank_CreateTransaction",
+      "name": "quickfile_rest_banks_create_transaction",
+      "operationId": "BanksCreateTransaction",
       "group": "Bank",
       "summary": "Create untagged bank transactions",
       "method": "POST",
@@ -211,13 +125,14 @@
           "body": {
             "type": "object",
             "required": [
+              "amount",
               "date",
-              "reference",
-              "amount"
+              "reference"
             ],
             "properties": {
               "date": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Date of the transaction (YYYY-MM-DD)."
               },
               "reference": {
@@ -246,15 +161,100 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_bank_search",
-      "operationId": "Bank_Search",
+      "name": "quickfile_rest_banks_get_accounts",
+      "operationId": "BanksGetAccounts",
+      "group": "Bank",
+      "summary": "Returns a list of bank accounts with optional nominal code and type filtering",
+      "method": "GET",
+      "path": "/bank_accounts",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {
+              "nominal_code": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Nominal code"
+              },
+              "types": {
+                "type": "array",
+                "description": "List of account types to be returned. E.g. current, petty, buildingsoc, loan, merchant, equity, creditcard, reserve",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "include_hidden": {
+                "type": "boolean",
+                "description": "Show hidden bank accounts. Default is false."
+              },
+              "include_consents": {
+                "type": "boolean",
+                "description": "Show Open Banking consents. Default is false."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_banks_get_balances",
+      "operationId": "BanksGetBalances",
+      "group": "Bank",
+      "summary": "Returns a bank balance",
+      "method": "GET",
+      "path": "/bank_accounts/{id}/balance",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Bank account id"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_banks_get_banks",
+      "operationId": "BanksGetBanks",
+      "group": "Bank",
+      "summary": "Returns a list of supported banks",
+      "method": "GET",
+      "path": "/banks",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_banks_search",
+      "operationId": "BanksSearch",
       "group": "Bank",
       "summary": "Query bank account transactions by date range, nominal code, reference or amount",
       "method": "GET",
@@ -304,13 +304,13 @@
                 "description": "To date"
               },
               "amount_from": {
-                "type": "number",
-                "format": "double",
+                "type": "string",
+                "format": "currency",
                 "description": "Amount range from (use - prefix for debits)"
               },
               "amount_to": {
-                "type": "number",
-                "format": "double",
+                "type": "string",
+                "format": "currency",
                 "description": "Amount range to (use - prefix for debits)"
               },
               "type": {
@@ -347,7 +347,7 @@
     },
     {
       "name": "quickfile_rest_client_contact_create",
-      "operationId": "Client_ContactCreate",
+      "operationId": "ClientContactCreate",
       "group": "Client",
       "summary": "Create a new client contact record",
       "method": "POST",
@@ -372,9 +372,9 @@
           "body": {
             "type": "object",
             "required": [
+              "email",
               "first_name",
-              "surname",
-              "email"
+              "surname"
             ],
             "properties": {
               "first_name": {
@@ -407,6 +407,7 @@
               },
               "email": {
                 "type": "string",
+                "format": "email",
                 "minLength": 0,
                 "maxLength": 100,
                 "description": "Email"
@@ -428,15 +429,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_client_contact_delete",
-      "operationId": "Client_ContactDelete",
+      "operationId": "ClientContactDelete",
       "group": "Client",
       "summary": "Delete a client contact record",
       "method": "DELETE",
@@ -473,7 +473,7 @@
     },
     {
       "name": "quickfile_rest_client_contact_get",
-      "operationId": "Client_ContactGet",
+      "operationId": "ClientContactGet",
       "group": "Client",
       "summary": "Retrieve client contact data",
       "method": "GET",
@@ -504,7 +504,7 @@
     },
     {
       "name": "quickfile_rest_client_contact_update",
-      "operationId": "Client_ContactUpdate",
+      "operationId": "ClientContactUpdate",
       "group": "Client",
       "summary": "Update an existing client contact record",
       "method": "PUT",
@@ -565,6 +565,7 @@
               },
               "email": {
                 "type": "string",
+                "format": "email",
                 "minLength": 0,
                 "maxLength": 100,
                 "description": "Email"
@@ -586,15 +587,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_client_create",
-      "operationId": "Client_Create",
+      "operationId": "ClientCreate",
       "group": "Client",
       "summary": "Create a new client record",
       "method": "POST",
@@ -709,15 +709,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_client_delete",
-      "operationId": "Client_Delete",
+      "operationId": "ClientDelete",
       "group": "Client",
       "summary": "Delete a client record",
       "method": "DELETE",
@@ -748,7 +746,7 @@
     },
     {
       "name": "quickfile_rest_client_get",
-      "operationId": "Client_Get",
+      "operationId": "ClientGet",
       "group": "Client",
       "summary": "Retrieve client and contact data",
       "method": "GET",
@@ -793,7 +791,7 @@
     },
     {
       "name": "quickfile_rest_client_login",
-      "operationId": "Client_Login",
+      "operationId": "ClientLogin",
       "group": "Client",
       "summary": "Generate a secure tokenised login URL for a client",
       "method": "POST",
@@ -837,15 +835,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_client_new_dd_collection",
-      "operationId": "Client_NewDDCollection",
+      "operationId": "ClientNewDDCollection",
       "group": "Client",
       "summary": "Initiate a new Direct Debit collection request",
       "method": "POST",
@@ -889,12 +886,13 @@
               "account": {
                 "type": "object",
                 "required": [
-                  "payment_name",
-                  "amount"
+                  "amount",
+                  "payment_name"
                 ],
                 "properties": {
                   "payment_name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "amount": {
                     "type": "number",
@@ -912,239 +910,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_client_payment_delete",
-      "operationId": "ClientPayment_Delete",
-      "group": "Client payment",
-      "summary": "Delete a payment record",
-      "method": "DELETE",
-      "path": "/client_payments/{id}",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
           "pathParams"
         ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_client_payment_get",
-      "operationId": "ClientPayment_Get",
-      "group": "Client payment",
-      "summary": "Retrieve a payment record",
-      "method": "GET",
-      "path": "/client_payments/{id}",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "pathParams"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_client_payment_post",
-      "operationId": "ClientPayment_Post",
-      "group": "Client payment",
-      "summary": "Create a new payment record",
-      "method": "POST",
-      "path": "/client_payments",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "object",
-            "required": [
-              "type",
-              "date",
-              "client_id",
-              "amount",
-              "currency"
-            ],
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "payment/credit - Payments are attributed to an invoice. Credits are used for holding funds on a client or supplier account."
-              },
-              "date": {
-                "type": "string",
-                "description": "Date the payment was made."
-              },
-              "invoice_id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Provide an invoice ID if type is payment."
-              },
-              "client_id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Client ID for which the payment will be linked to."
-              },
-              "amount": {
-                "type": "number",
-                "format": "double",
-                "description": "Total amount of payment."
-              },
-              "currency": {
-                "type": "string",
-                "minLength": 3,
-                "maxLength": 3,
-                "description": "Payment currency."
-              },
-              "nominal_code": {
-                "type": "integer",
-                "format": "int32",
-                "description": "Missing bank nominal code."
-              },
-              "apply_credit": {
-                "type": "boolean",
-                "description": "When set to true we will first try to pay the invoice from available credit on the client account."
-              },
-              "send_confirmation": {
-                "type": "boolean",
-                "description": "When set to true we will send an email notification to the client."
-              },
-              "notes": {
-                "type": "string",
-                "minLength": 0,
-                "maxLength": 100,
-                "description": "Additional notes relating to this payment."
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "body"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_client_payment_search",
-      "operationId": "ClientPayment_Search",
-      "group": "Client payment",
-      "summary": "Search for a payment based on specific search parameters",
-      "method": "GET",
-      "path": "/client_payments",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "object",
-            "properties": {
-              "order_column": {
-                "type": "string",
-                "description": "Which columns should be used for ordering the record set. E.g. amount, pay_date."
-              },
-              "order_direction": {
-                "type": "string",
-                "description": "Order direction. Ascending (asc) or Descending (desc)."
-              },
-              "include_deleted": {
-                "type": "boolean",
-                "description": "Show previously deleted payments. Default is false."
-              },
-              "client_id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Show all payments for a given Client ID."
-              },
-              "client_name": {
-                "type": "string",
-                "minLength": 0,
-                "maxLength": 100,
-                "description": "Whole or part of client company name."
-              },
-              "type": {
-                "type": "string",
-                "description": "allocated/unallocated."
-              },
-              "date_from": {
-                "type": "string",
-                "description": "Payment date range from"
-              },
-              "date_to": {
-                "type": "string",
-                "description": "Payment date range to"
-              },
-              "amount_from": {
-                "type": "number",
-                "format": "double",
-                "description": "Amount range from"
-              },
-              "amount_to": {
-                "type": "number",
-                "format": "double",
-                "description": "Amount range to"
-              },
-              "currency": {
-                "type": "string",
-                "minLength": 3,
-                "maxLength": 3,
-                "description": "Currency ISO code must be 3 characters long."
-              },
-              "offset": {
-                "type": "integer",
-                "format": "int32",
-                "minimum": 0,
-                "maximum": 1000000,
-                "description": "Page offset. Zero (0) would show results from the beginning of the record set. Offset can be used for paging functions."
-              },
-              "limit": {
-                "type": "integer",
-                "format": "int32",
-                "minimum": 0,
-                "maximum": 100,
-                "description": "How many records would you like the API to return."
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_client_search",
-      "operationId": "Client_Search",
+      "operationId": "ClientSearch",
       "group": "Client",
       "summary": "Retrieve client records based on a set of search parameters",
       "method": "GET",
@@ -1226,22 +999,8 @@
       }
     },
     {
-      "name": "quickfile_rest_client_trading_styles",
-      "operationId": "Client_TradingStyles",
-      "group": "Client",
-      "summary": "Retrieve client trading styles",
-      "method": "GET",
-      "path": "/clients/styles",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "required": [],
-        "additionalProperties": false
-      }
-    },
-    {
       "name": "quickfile_rest_client_update",
-      "operationId": "Client_Update",
+      "operationId": "ClientUpdate",
       "group": "Client",
       "summary": "Update an existing client record",
       "method": "PUT",
@@ -1368,15 +1127,28 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_document_upload_general",
-      "operationId": "Document_UploadGeneral",
+      "name": "quickfile_rest_clients_trading_styles",
+      "operationId": "ClientsTradingStyles",
+      "group": "Client",
+      "summary": "Retrieve client trading styles",
+      "method": "GET",
+      "path": "/clients/styles",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_documents_general",
+      "operationId": "DocumentsGeneral",
       "group": "Document",
       "summary": "Upload a document to the Document Management area",
       "method": "POST",
@@ -1429,8 +1201,8 @@
       }
     },
     {
-      "name": "quickfile_rest_document_upload_receipt",
-      "operationId": "Document_UploadReceipt",
+      "name": "quickfile_rest_documents_receipt",
+      "operationId": "DocumentsReceipt",
       "group": "Document",
       "summary": "Upload a receipt to the Receipt Hub",
       "method": "POST",
@@ -1492,8 +1264,8 @@
       }
     },
     {
-      "name": "quickfile_rest_document_upload_sales",
-      "operationId": "Document_UploadSales",
+      "name": "quickfile_rest_documents_sales",
+      "operationId": "DocumentsSales",
       "group": "Document",
       "summary": "Upload a file attachment to a sales invoice",
       "method": "POST",
@@ -1552,7 +1324,7 @@
     },
     {
       "name": "quickfile_rest_estimate_change_status",
-      "operationId": "Estimate_ChangeStatus",
+      "operationId": "EstimateChangeStatus",
       "group": "Estimate",
       "summary": "Change estimate status",
       "method": "POST",
@@ -1582,6 +1354,7 @@
             "properties": {
               "action": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Action to perform on the estimate: accept, decline or draft"
               },
               "purchase_order_ref": {
@@ -1605,15 +1378,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_estimate_convert_to_invoice",
-      "operationId": "Estimate_ConvertToInvoice",
+      "operationId": "EstimateConvertToInvoice",
       "group": "Estimate",
       "summary": "Convert an estimate into an invoice",
       "method": "POST",
@@ -1644,7 +1416,7 @@
     },
     {
       "name": "quickfile_rest_inventory_delete",
-      "operationId": "Inventory_Delete",
+      "operationId": "InventoryDelete",
       "group": "Inventory",
       "summary": "Delete an existing inventory item",
       "method": "DELETE",
@@ -1674,7 +1446,7 @@
     },
     {
       "name": "quickfile_rest_inventory_get",
-      "operationId": "Inventory_Get",
+      "operationId": "InventoryGet",
       "group": "Inventory",
       "summary": "Get an inventory item by id",
       "method": "GET",
@@ -1704,7 +1476,7 @@
     },
     {
       "name": "quickfile_rest_inventory_post",
-      "operationId": "Inventory_Post",
+      "operationId": "InventoryPost",
       "group": "Inventory",
       "summary": "Create a new inventory item",
       "method": "POST",
@@ -1716,8 +1488,8 @@
             "type": "object",
             "required": [
               "item_name",
-              "unit_cost",
-              "item_type"
+              "item_type",
+              "unit_cost"
             ],
             "properties": {
               "item_id": {
@@ -1725,7 +1497,8 @@
                 "format": "int64"
               },
               "item_name": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
               "item_description": {
                 "type": "string"
@@ -1735,7 +1508,8 @@
                 "format": "double"
               },
               "item_type": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
               "vat_rate": {
                 "type": "number",
@@ -1753,15 +1527,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_inventory_search",
-      "operationId": "Inventory_Search",
+      "operationId": "InventorySearch",
       "group": "Inventory",
       "summary": "Search for an inventory item",
       "method": "GET",
@@ -1820,7 +1592,7 @@
     },
     {
       "name": "quickfile_rest_invoice_batch_send",
-      "operationId": "Invoice_BatchSend",
+      "operationId": "InvoiceBatchSend",
       "group": "Invoice",
       "summary": "Send multiple invoices, estimates or recurring invoice templates",
       "method": "POST",
@@ -1856,15 +1628,13 @@
             }
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_invoice_delete",
-      "operationId": "Invoice_Delete",
+      "operationId": "InvoiceDelete",
       "group": "Invoice",
       "summary": "Delete an invoice, estimate or recurring invoice template",
       "method": "DELETE",
@@ -1897,38 +1667,6 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_invoice_get",
-      "operationId": "Invoice_Get",
-      "group": "Invoice",
-      "summary": "Retrieve a single invoice, estimate or recurring invoice template",
-      "method": "GET",
-      "path": "/invoices/{id}",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Invoice id"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
           "pathParams"
         ],
         "additionalProperties": false
@@ -1936,7 +1674,7 @@
     },
     {
       "name": "quickfile_rest_invoice_get_pdf",
-      "operationId": "Invoice_GetPdf",
+      "operationId": "InvoiceGetPdf",
       "group": "Invoice",
       "summary": "Retrieve a URL to for an invoice or estimate PDF document",
       "method": "GET",
@@ -1966,8 +1704,128 @@
       }
     },
     {
-      "name": "quickfile_rest_invoice_post",
-      "operationId": "Invoice_Post",
+      "name": "quickfile_rest_invoice_send",
+      "operationId": "InvoiceSend",
+      "group": "Invoice",
+      "summary": "Send an invoice, estimate or recurring invoice template",
+      "method": "POST",
+      "path": "/invoices/send",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "invoice_id"
+              ],
+              "properties": {
+                "invoice_id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1
+                },
+                "by_email": {
+                  "type": "boolean"
+                },
+                "by_snail_mail": {
+                  "type": "boolean"
+                },
+                "client_contact_id": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_invoice_send_single",
+      "operationId": "InvoiceSendSingle",
+      "group": "Invoice",
+      "summary": "Send a single invoice, estimate or recurring invoice template",
+      "method": "POST",
+      "path": "/invoices/{id}/send",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Invoice id"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "by_email": {
+                "type": "boolean"
+              },
+              "by_snail_mail": {
+                "type": "boolean"
+              },
+              "client_contact_id": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_invoices_get",
+      "operationId": "InvoicesGet",
+      "group": "Invoice",
+      "summary": "Retrieve a single invoice, estimate or recurring invoice template",
+      "method": "GET",
+      "path": "/invoices/{id}",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Invoice id"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_invoices_post",
+      "operationId": "InvoicesPost",
       "group": "Invoice",
       "summary": "Create a new invoice, estimate or recurring invoice template",
       "method": "POST",
@@ -1978,13 +1836,14 @@
           "body": {
             "type": "object",
             "required": [
-              "type",
               "client_id",
-              "currency"
+              "currency",
+              "type"
             ],
             "properties": {
               "type": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Type of document. E.g. invoice, estimate, recurring."
               },
               "client_id": {
@@ -2182,20 +2041,22 @@
               "recurring": {
                 "type": "object",
                 "required": [
-                  "interval",
                   "frequency",
+                  "interval",
                   "start_date"
                 ],
                 "properties": {
                   "interval": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "frequency": {
                     "type": "integer",
                     "format": "int32"
                   },
                   "start_date": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "pro_rata_days": {
                     "type": "integer",
@@ -2231,6 +2092,7 @@
                 "properties": {
                   "type": {
                     "type": "string",
+                    "minLength": 1,
                     "description": "Type of credit note: void (write off unpaid balance), refund (return money to client), or hold (credit on account)."
                   },
                   "invoice_id": {
@@ -2250,15 +2112,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_invoice_put",
-      "operationId": "Invoice_Put",
+      "name": "quickfile_rest_invoices_put",
+      "operationId": "InvoicesPut",
       "group": "Invoice",
       "summary": "Create a new invoice, estimate or recurring invoice template",
       "method": "PUT",
@@ -2283,13 +2143,14 @@
           "body": {
             "type": "object",
             "required": [
-              "type",
               "client_id",
-              "currency"
+              "currency",
+              "type"
             ],
             "properties": {
               "type": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Type of document. E.g. invoice, estimate, recurring."
               },
               "client_id": {
@@ -2487,20 +2348,22 @@
               "recurring": {
                 "type": "object",
                 "required": [
-                  "interval",
                   "frequency",
+                  "interval",
                   "start_date"
                 ],
                 "properties": {
                   "interval": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "frequency": {
                     "type": "integer",
                     "format": "int32"
                   },
                   "start_date": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "pro_rata_days": {
                     "type": "integer",
@@ -2536,6 +2399,7 @@
                 "properties": {
                   "type": {
                     "type": "string",
+                    "minLength": 1,
                     "description": "Type of credit note: void (write off unpaid balance), refund (return money to client), or hold (credit on account)."
                   },
                   "invoice_id": {
@@ -2556,15 +2420,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_invoice_search",
-      "operationId": "Invoice_Search",
+      "name": "quickfile_rest_invoices_search",
+      "operationId": "InvoicesSearch",
       "group": "Invoice",
       "summary": "Search for invoices and estimates using a specific set of search parameters",
       "method": "GET",
@@ -2632,13 +2495,13 @@
                 "description": "Issued date range to (yyyy-mm-dd)"
               },
               "amount_from": {
-                "type": "number",
-                "format": "double",
+                "type": "string",
+                "format": "currency",
                 "description": "Amount range from"
               },
               "amount_to": {
-                "type": "number",
-                "format": "double",
+                "type": "string",
+                "format": "currency",
                 "description": "Amount range to"
               },
               "currency": {
@@ -2680,100 +2543,8 @@
       }
     },
     {
-      "name": "quickfile_rest_invoice_send",
-      "operationId": "Invoice_Send",
-      "group": "Invoice",
-      "summary": "Send an invoice, estimate or recurring invoice template",
-      "method": "POST",
-      "path": "/invoices/send",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "invoice_id"
-              ],
-              "properties": {
-                "invoice_id": {
-                  "type": "integer",
-                  "format": "int64",
-                  "minimum": 1
-                },
-                "by_email": {
-                  "type": "boolean"
-                },
-                "by_snail_mail": {
-                  "type": "boolean"
-                },
-                "client_contact_id": {
-                  "type": "integer",
-                  "format": "int64"
-                }
-              },
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "body"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_invoice_send_single",
-      "operationId": "Invoice_SendSingle",
-      "group": "Invoice",
-      "summary": "Send a single invoice, estimate or recurring invoice template",
-      "method": "POST",
-      "path": "/invoices/{id}/send",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Invoice id"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          },
-          "body": {
-            "type": "object",
-            "properties": {
-              "by_email": {
-                "type": "boolean"
-              },
-              "by_snail_mail": {
-                "type": "boolean"
-              },
-              "client_contact_id": {
-                "type": "integer",
-                "format": "int64"
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "pathParams",
-          "body"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
       "name": "quickfile_rest_journal_delete",
-      "operationId": "Journal_Delete",
+      "operationId": "JournalDelete",
       "group": "Journal",
       "summary": "Delete an existing journal entry",
       "method": "DELETE",
@@ -2802,7 +2573,7 @@
     },
     {
       "name": "quickfile_rest_journal_get",
-      "operationId": "Journal_Get",
+      "operationId": "JournalGet",
       "group": "Journal",
       "summary": "Retreive an existing journal",
       "method": "GET",
@@ -2831,7 +2602,7 @@
     },
     {
       "name": "quickfile_rest_journal_post",
-      "operationId": "Journal_Post",
+      "operationId": "JournalPost",
       "group": "Journal",
       "summary": "Create a new journal entry",
       "method": "POST",
@@ -2848,6 +2619,7 @@
             "properties": {
               "date": {
                 "type": "string",
+                "minLength": 1,
                 "description": "The date of the journal."
               },
               "name": {
@@ -2865,8 +2637,8 @@
                 "items": {
                   "type": "object",
                   "required": [
-                    "nominal_code",
-                    "description"
+                    "description",
+                    "nominal_code"
                   ],
                   "properties": {
                     "nominal_code": {
@@ -2902,15 +2674,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_journal_search",
-      "operationId": "Journal_Search",
+      "operationId": "JournalSearch",
       "group": "Journal",
       "summary": "Search for a journal based on specific parameters",
       "method": "GET",
@@ -2952,8 +2722,8 @@
       }
     },
     {
-      "name": "quickfile_rest_ledger_nominals",
-      "operationId": "Ledger_Nominals",
+      "name": "quickfile_rest_ledgers_nominals",
+      "operationId": "LedgersNominals",
       "group": "Ledger",
       "summary": "Returns information on a specified range of nominal ledgers from the chart of accounts",
       "method": "GET",
@@ -2987,8 +2757,8 @@
       }
     },
     {
-      "name": "quickfile_rest_ledger_search",
-      "operationId": "Ledger_Search",
+      "name": "quickfile_rest_ledgers_search",
+      "operationId": "LedgersSearch",
       "group": "Ledger",
       "summary": "Query a nominal ledger based on a specific date or amount range",
       "method": "GET",
@@ -3029,13 +2799,13 @@
                 "description": "To date"
               },
               "amount_from": {
-                "type": "number",
-                "format": "double",
+                "type": "string",
+                "format": "currency",
                 "description": "Amount range from (use - prefix for debits)"
               },
               "amount_to": {
-                "type": "number",
-                "format": "double",
+                "type": "string",
+                "format": "currency",
                 "description": "Amount range to (use - prefix for debits)"
               },
               "offset": {
@@ -3066,8 +2836,457 @@
       }
     },
     {
-      "name": "quickfile_rest_project_create",
-      "operationId": "Project_Create",
+      "name": "quickfile_rest_payments_client_delete",
+      "operationId": "PaymentsClientDelete",
+      "group": "Client payment",
+      "summary": "Delete a payment record",
+      "method": "DELETE",
+      "path": "/client_payments/{id}",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_payments_client_get",
+      "operationId": "PaymentsClientGet",
+      "group": "Client payment",
+      "summary": "Retrieve a payment record",
+      "method": "GET",
+      "path": "/client_payments/{id}",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_payments_client_post",
+      "operationId": "PaymentsClientPost",
+      "group": "Client payment",
+      "summary": "Create a new payment record",
+      "method": "POST",
+      "path": "/client_payments",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "required": [
+              "amount",
+              "client_id",
+              "currency",
+              "date",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1,
+                "description": "payment/credit - Payments are attributed to an invoice. Credits are used for holding funds on a client or supplier account."
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Date the payment was made."
+              },
+              "invoice_id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Provide an invoice ID if type is payment."
+              },
+              "client_id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Client ID for which the payment will be linked to."
+              },
+              "amount": {
+                "type": "number",
+                "format": "double",
+                "description": "Total amount of payment."
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3,
+                "description": "Payment currency."
+              },
+              "nominal_code": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Missing bank nominal code."
+              },
+              "apply_credit": {
+                "type": "boolean",
+                "description": "When set to true we will first try to pay the invoice from available credit on the client account."
+              },
+              "send_confirmation": {
+                "type": "boolean",
+                "description": "When set to true we will send an email notification to the client."
+              },
+              "notes": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100,
+                "description": "Additional notes relating to this payment."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_payments_client_search",
+      "operationId": "PaymentsClientSearch",
+      "group": "Client payment",
+      "summary": "Search for a payment based on specific search parameters",
+      "method": "GET",
+      "path": "/client_payments",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {
+              "order_column": {
+                "type": "string",
+                "description": "Which columns should be used for ordering the record set. E.g. amount, pay_date."
+              },
+              "order_direction": {
+                "type": "string",
+                "description": "Order direction. Ascending (asc) or Descending (desc)."
+              },
+              "include_deleted": {
+                "type": "boolean",
+                "description": "Show previously deleted payments. Default is false."
+              },
+              "client_id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Show all payments for a given Client ID."
+              },
+              "client_name": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100,
+                "description": "Whole or part of client company name."
+              },
+              "type": {
+                "type": "string",
+                "description": "allocated/unallocated."
+              },
+              "date_from": {
+                "type": "string",
+                "description": "Payment date range from"
+              },
+              "date_to": {
+                "type": "string",
+                "description": "Payment date range to"
+              },
+              "amount_from": {
+                "type": "string",
+                "format": "currency",
+                "description": "Amount range from"
+              },
+              "amount_to": {
+                "type": "string",
+                "format": "currency",
+                "description": "Amount range to"
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3,
+                "description": "Currency ISO code must be 3 characters long."
+              },
+              "offset": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 1000000,
+                "description": "Page offset. Zero (0) would show results from the beginning of the record set. Offset can be used for paging functions."
+              },
+              "limit": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "How many records would you like the API to return."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_payments_supplier_delete",
+      "operationId": "PaymentsSupplierDelete",
+      "group": "Supplier payment",
+      "summary": "Delete a payment record",
+      "method": "DELETE",
+      "path": "/supplier_payments/{id}",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_payments_supplier_get",
+      "operationId": "PaymentsSupplierGet",
+      "group": "Supplier payment",
+      "summary": "Retrieve a payment record",
+      "method": "GET",
+      "path": "/supplier_payments/{id}",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_payments_supplier_post",
+      "operationId": "PaymentsSupplierPost",
+      "group": "Supplier payment",
+      "summary": "Create a new payment record",
+      "method": "POST",
+      "path": "/supplier_payments",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "required": [
+              "amount",
+              "currency",
+              "date",
+              "nominal_code",
+              "supplier_id",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1,
+                "description": "payment/credit - Payments are attributed to an invoice. Credits are used for holding funds on a client or supplier account."
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Date the payment was made."
+              },
+              "purchase_id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Provide an purchase ID if type is payment."
+              },
+              "supplier_id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Supplier ID for which the payment will be linked to."
+              },
+              "amount": {
+                "type": "number",
+                "format": "double",
+                "description": "Total amount of payment."
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3,
+                "description": "Payment currency."
+              },
+              "nominal_code": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Missing bank nominal code."
+              },
+              "apply_credit": {
+                "type": "boolean",
+                "description": "When set to true we will first try to pay the invoice from available credit on the client account."
+              },
+              "send_confirmation": {
+                "type": "boolean",
+                "description": "When set to true we will send an email notification to the client."
+              },
+              "notes": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100,
+                "description": "Additional notes relating to this payment."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_payments_supplier_search",
+      "operationId": "PaymentsSupplierSearch",
+      "group": "Supplier payment",
+      "summary": "Search for a payment based on specific search parameters",
+      "method": "GET",
+      "path": "/supplier_payments",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {
+              "order_column": {
+                "type": "string",
+                "description": "Which columns should be used for ordering the record set. E.g. amount, pay_date."
+              },
+              "order_direction": {
+                "type": "string",
+                "description": "Order direction. Ascending (asc) or Descending (desc)."
+              },
+              "include_deleted": {
+                "type": "boolean",
+                "description": "Show previously deleted payments. Default is false."
+              },
+              "supplier_id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Show all payments for a given Supplier ID."
+              },
+              "supplier_name": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100,
+                "description": "Whole or part of client supplier name."
+              },
+              "type": {
+                "type": "string",
+                "description": "allocated/unallocated."
+              },
+              "date_from": {
+                "type": "string",
+                "description": "Payment date range from"
+              },
+              "date_to": {
+                "type": "string",
+                "description": "Payment date range to"
+              },
+              "amount_from": {
+                "type": "string",
+                "format": "currency",
+                "description": "Amount range from"
+              },
+              "amount_to": {
+                "type": "string",
+                "format": "currency",
+                "description": "Amount range to"
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3,
+                "description": "Currency ISO code must be 3 characters long."
+              },
+              "offset": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 1000000,
+                "description": "Page offset. Zero (0) would show results from the beginning of the record set. Offset can be used for paging functions."
+              },
+              "limit": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "How many records would you like the API to return."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_projects_create",
+      "operationId": "ProjectsCreate",
       "group": "Project",
       "summary": "Create and attach a project tag to a sales invoice, purchase invoice, estimate or purchase order",
       "method": "POST",
@@ -3089,6 +3308,7 @@
               },
               "reference_type": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Type of item the tag(s) will be attached to. Permitted values = invoice, estimate, recurring, purchase, purchase_order"
               },
               "tags": {
@@ -3102,15 +3322,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_project_delete",
-      "operationId": "Project_Delete",
+      "name": "quickfile_rest_projects_delete",
+      "operationId": "ProjectsDelete",
       "group": "Project",
       "summary": "Delete a project tag from a sales invoice, purchase invoice, estimate or purchase order",
       "method": "DELETE",
@@ -3132,6 +3350,7 @@
               },
               "reference_type": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Type of item the tag(s) will be attached to. Permitted values = invoice, estimate, recurring, purchase, purchase_order"
               },
               "tags": {
@@ -3145,15 +3364,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_project_search",
-      "operationId": "Project_Search",
+      "name": "quickfile_rest_projects_search",
+      "operationId": "ProjectsSearch",
       "group": "Project",
       "summary": "Search for a project tag based on partial or complete string query",
       "method": "GET",
@@ -3185,7 +3402,7 @@
     },
     {
       "name": "quickfile_rest_purchase_delete",
-      "operationId": "Purchase_Delete",
+      "operationId": "PurchaseDelete",
       "group": "Purchase",
       "summary": "Delete a purchase",
       "method": "DELETE",
@@ -3218,46 +3435,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_purchase_get",
-      "operationId": "Purchase_Get",
-      "group": "Purchase",
-      "summary": "Retrieve a single purchase",
-      "method": "GET",
-      "path": "/purchases/{id}",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Purchase id"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
           "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_purchase_order_delete",
-      "operationId": "PurchaseOrder_Delete",
+      "name": "quickfile_rest_purchase_orders_delete",
+      "operationId": "PurchaseOrdersDelete",
       "group": "Purchase order",
       "summary": "Delete a purchase order",
       "method": "DELETE",
@@ -3287,39 +3472,8 @@
       }
     },
     {
-      "name": "quickfile_rest_purchase_order_get",
-      "operationId": "PurchaseOrder_Get",
-      "group": "Purchase order",
-      "summary": "Retrieve a single purchase",
-      "method": "GET",
-      "path": "/purchase-orders/{id}",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Purchase order id"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "pathParams"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_purchase_order_post_order",
-      "operationId": "PurchaseOrder_PostOrder",
+      "name": "quickfile_rest_purchase_orders_post",
+      "operationId": "PurchaseOrdersPost",
       "group": "Purchase order",
       "summary": "Create a new purchase order",
       "method": "POST",
@@ -3330,9 +3484,9 @@
           "body": {
             "type": "object",
             "required": [
-              "supplier_id",
+              "currency",
               "receipt_date",
-              "currency"
+              "supplier_id"
             ],
             "properties": {
               "supplier_id": {
@@ -3342,6 +3496,7 @@
               },
               "receipt_date": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Receipt date"
               },
               "currency": {
@@ -3402,6 +3557,7 @@
                     },
                     "description": {
                       "type": "string",
+                      "minLength": 1,
                       "description": "Item description"
                     },
                     "sub_total": {
@@ -3428,12 +3584,13 @@
               "payment": {
                 "type": "object",
                 "required": [
-                  "date",
-                  "amount"
+                  "amount",
+                  "date"
                 ],
                 "properties": {
                   "date": {
                     "type": "string",
+                    "minLength": 1,
                     "description": "Paid date"
                   },
                   "nominal_code": {
@@ -3466,15 +3623,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_purchase_order_put_order",
-      "operationId": "PurchaseOrder_PutOrder",
+      "name": "quickfile_rest_purchase_orders_put",
+      "operationId": "PurchaseOrdersPut",
       "group": "Purchase order",
       "summary": "Update a purchase order",
       "method": "PUT",
@@ -3566,6 +3721,7 @@
                     },
                     "description": {
                       "type": "string",
+                      "minLength": 1,
                       "description": "Item description"
                     },
                     "sub_total": {
@@ -3592,12 +3748,13 @@
               "payment": {
                 "type": "object",
                 "required": [
-                  "date",
-                  "amount"
+                  "amount",
+                  "date"
                 ],
                 "properties": {
                   "date": {
                     "type": "string",
+                    "minLength": 1,
                     "description": "Paid date"
                   },
                   "nominal_code": {
@@ -3631,15 +3788,76 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_purchase_post",
-      "operationId": "Purchase_Post",
+      "name": "quickfile_rest_purchases_get",
+      "operationId": "PurchasesGet",
+      "group": "Purchase",
+      "summary": "Retrieve a single purchase",
+      "method": "GET",
+      "path": "/purchases/{id}",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Purchase id"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_purchases_orders_get",
+      "operationId": "PurchasesOrdersGet",
+      "group": "Purchase order",
+      "summary": "Retrieve a single purchase",
+      "method": "GET",
+      "path": "/purchase-orders/{id}",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pathParams": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Purchase order id"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pathParams"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quickfile_rest_purchases_post",
+      "operationId": "PurchasesPost",
       "group": "Purchase",
       "summary": "Create a new purchase",
       "method": "POST",
@@ -3650,10 +3868,10 @@
           "body": {
             "type": "object",
             "required": [
-              "supplier_id",
-              "receipt_date",
               "currency",
-              "item_lines"
+              "item_lines",
+              "receipt_date",
+              "supplier_id"
             ],
             "properties": {
               "supplier_id": {
@@ -3663,6 +3881,7 @@
               },
               "receipt_date": {
                 "type": "string",
+                "minLength": 1,
                 "description": "Receipt date"
               },
               "currency": {
@@ -3717,6 +3936,7 @@
                     },
                     "description": {
                       "type": "string",
+                      "minLength": 1,
                       "description": "Item description"
                     },
                     "sub_total": {
@@ -3743,12 +3963,13 @@
               "payment": {
                 "type": "object",
                 "required": [
-                  "date",
-                  "amount"
+                  "amount",
+                  "date"
                 ],
                 "properties": {
                   "date": {
                     "type": "string",
+                    "minLength": 1,
                     "description": "Paid date"
                   },
                   "nominal_code": {
@@ -3781,15 +4002,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_purchase_put",
-      "operationId": "Purchase_Put",
+      "name": "quickfile_rest_purchases_put",
+      "operationId": "PurchasesPut",
       "group": "Purchase",
       "summary": "Update a purchase",
       "method": "PUT",
@@ -3878,6 +4097,7 @@
                     },
                     "description": {
                       "type": "string",
+                      "minLength": 1,
                       "description": "Item description"
                     },
                     "sub_total": {
@@ -3904,12 +4124,13 @@
               "payment": {
                 "type": "object",
                 "required": [
-                  "date",
-                  "amount"
+                  "amount",
+                  "date"
                 ],
                 "properties": {
                   "date": {
                     "type": "string",
+                    "minLength": 1,
                     "description": "Paid date"
                   },
                   "nominal_code": {
@@ -3943,15 +4164,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "quickfile_rest_purchase_search",
-      "operationId": "Purchase_Search",
+      "name": "quickfile_rest_purchases_search",
+      "operationId": "PurchasesSearch",
       "group": "Purchase",
       "summary": "Search for purchases using a specific set of search parameters",
       "method": "GET",
@@ -4016,13 +4236,13 @@
                 "description": "Issued date range to (yyyy-mm-dd)"
               },
               "amount_from": {
-                "type": "number",
-                "format": "double",
+                "type": "string",
+                "format": "currency",
                 "description": "Amount range from"
               },
               "amount_to": {
-                "type": "number",
-                "format": "double",
+                "type": "string",
+                "format": "currency",
                 "description": "Amount range to"
               },
               "currency": {
@@ -4063,7 +4283,7 @@
     },
     {
       "name": "quickfile_rest_reports_ageing",
-      "operationId": "Reports_Ageing",
+      "operationId": "ReportsAgeing",
       "group": "Reports",
       "summary": "Retreives a report of aged debtor or creditor invoices",
       "method": "GET",
@@ -4102,7 +4322,7 @@
     },
     {
       "name": "quickfile_rest_reports_balance_sheet",
-      "operationId": "Reports_BalanceSheet",
+      "operationId": "ReportsBalanceSheet",
       "group": "Reports",
       "summary": "Retreives a balance sheet report",
       "method": "GET",
@@ -4128,7 +4348,7 @@
     },
     {
       "name": "quickfile_rest_reports_chart_of_accounts",
-      "operationId": "Reports_ChartOfAccounts",
+      "operationId": "ReportsChartOfAccounts",
       "group": "Reports",
       "summary": "Retreives a chart of nominal accounts",
       "method": "GET",
@@ -4177,7 +4397,7 @@
     },
     {
       "name": "quickfile_rest_reports_event_log",
-      "operationId": "Reports_EventLog",
+      "operationId": "ReportsEventLog",
       "group": "Reports",
       "summary": "Query the system event log",
       "method": "GET",
@@ -4228,7 +4448,7 @@
     },
     {
       "name": "quickfile_rest_reports_profit_and_loss",
-      "operationId": "Reports_ProfitAndLoss",
+      "operationId": "ReportsProfitAndLoss",
       "group": "Reports",
       "summary": "Retreives a profit and loss report",
       "method": "GET",
@@ -4259,7 +4479,7 @@
     },
     {
       "name": "quickfile_rest_reports_subscriptions",
-      "operationId": "Reports_Subscriptions",
+      "operationId": "ReportsSubscriptions",
       "group": "Reports",
       "summary": "Retreives a list of subscriptions",
       "method": "GET",
@@ -4273,7 +4493,7 @@
     },
     {
       "name": "quickfile_rest_reports_vat_obligations",
-      "operationId": "Reports_VatObligations",
+      "operationId": "ReportsVatObligations",
       "group": "Reports",
       "summary": "Retreives a list of filed and open VAT returns",
       "method": "GET",
@@ -4317,7 +4537,7 @@
     },
     {
       "name": "quickfile_rest_supplier_contact_create",
-      "operationId": "Supplier_ContactCreate",
+      "operationId": "SupplierContactCreate",
       "group": "Supplier",
       "summary": "Create a new supplier contact record",
       "method": "POST",
@@ -4342,9 +4562,9 @@
           "body": {
             "type": "object",
             "required": [
+              "email",
               "first_name",
-              "surname",
-              "email"
+              "surname"
             ],
             "properties": {
               "first_name": {
@@ -4375,15 +4595,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_supplier_contact_delete",
-      "operationId": "Supplier_ContactDelete",
+      "operationId": "SupplierContactDelete",
       "group": "Supplier",
       "summary": "Delete a supplier contact record",
       "method": "DELETE",
@@ -4420,7 +4639,7 @@
     },
     {
       "name": "quickfile_rest_supplier_contact_get",
-      "operationId": "Supplier_ContactGet",
+      "operationId": "SupplierContactGet",
       "group": "Supplier",
       "summary": "Retrieve supplier contact data",
       "method": "GET",
@@ -4451,7 +4670,7 @@
     },
     {
       "name": "quickfile_rest_supplier_contact_update",
-      "operationId": "Supplier_ContactUpdate",
+      "operationId": "SupplierContactUpdate",
       "group": "Supplier",
       "summary": "Update an existing supplier contact record",
       "method": "PUT",
@@ -4510,15 +4729,14 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_supplier_create",
-      "operationId": "Supplier_Create",
+      "operationId": "SupplierCreate",
       "group": "Supplier",
       "summary": "Create a new supplier record",
       "method": "POST",
@@ -4628,15 +4846,13 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "body"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "quickfile_rest_supplier_delete",
-      "operationId": "Supplier_Delete",
+      "operationId": "SupplierDelete",
       "group": "Supplier",
       "summary": "Delete a supplier record",
       "method": "DELETE",
@@ -4667,7 +4883,7 @@
     },
     {
       "name": "quickfile_rest_supplier_get",
-      "operationId": "Supplier_Get",
+      "operationId": "SupplierGet",
       "group": "Supplier",
       "summary": "Retrieve supplier and contact data",
       "method": "GET",
@@ -4697,233 +4913,8 @@
       }
     },
     {
-      "name": "quickfile_rest_supplier_payment_delete",
-      "operationId": "SupplierPayment_Delete",
-      "group": "Supplier payment",
-      "summary": "Delete a payment record",
-      "method": "DELETE",
-      "path": "/supplier_payments/{id}",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "pathParams"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_supplier_payment_get",
-      "operationId": "SupplierPayment_Get",
-      "group": "Supplier payment",
-      "summary": "Retrieve a payment record",
-      "method": "GET",
-      "path": "/supplier_payments/{id}",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "pathParams": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "pathParams"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_supplier_payment_post",
-      "operationId": "SupplierPayment_Post",
-      "group": "Supplier payment",
-      "summary": "Create a new payment record",
-      "method": "POST",
-      "path": "/supplier_payments",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "object",
-            "required": [
-              "type",
-              "date",
-              "supplier_id",
-              "amount",
-              "currency",
-              "nominal_code"
-            ],
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "payment/credit - Payments are attributed to an invoice. Credits are used for holding funds on a client or supplier account."
-              },
-              "date": {
-                "type": "string",
-                "description": "Date the payment was made."
-              },
-              "purchase_id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Provide an purchase ID if type is payment."
-              },
-              "supplier_id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Supplier ID for which the payment will be linked to."
-              },
-              "amount": {
-                "type": "number",
-                "format": "double",
-                "description": "Total amount of payment."
-              },
-              "currency": {
-                "type": "string",
-                "minLength": 3,
-                "maxLength": 3,
-                "description": "Payment currency."
-              },
-              "nominal_code": {
-                "type": "integer",
-                "format": "int32",
-                "description": "Missing bank nominal code."
-              },
-              "apply_credit": {
-                "type": "boolean",
-                "description": "When set to true we will first try to pay the invoice from available credit on the client account."
-              },
-              "send_confirmation": {
-                "type": "boolean",
-                "description": "When set to true we will send an email notification to the client."
-              },
-              "notes": {
-                "type": "string",
-                "minLength": 0,
-                "maxLength": 100,
-                "description": "Additional notes relating to this payment."
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "body"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quickfile_rest_supplier_payment_search",
-      "operationId": "SupplierPayment_Search",
-      "group": "Supplier payment",
-      "summary": "Search for a payment based on specific search parameters",
-      "method": "GET",
-      "path": "/supplier_payments",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "object",
-            "properties": {
-              "order_column": {
-                "type": "string",
-                "description": "Which columns should be used for ordering the record set. E.g. amount, pay_date."
-              },
-              "order_direction": {
-                "type": "string",
-                "description": "Order direction. Ascending (asc) or Descending (desc)."
-              },
-              "include_deleted": {
-                "type": "boolean",
-                "description": "Show previously deleted payments. Default is false."
-              },
-              "supplier_id": {
-                "type": "integer",
-                "format": "int64",
-                "description": "Show all payments for a given Supplier ID."
-              },
-              "supplier_name": {
-                "type": "string",
-                "minLength": 0,
-                "maxLength": 100,
-                "description": "Whole or part of client supplier name."
-              },
-              "type": {
-                "type": "string",
-                "description": "allocated/unallocated."
-              },
-              "date_from": {
-                "type": "string",
-                "description": "Payment date range from"
-              },
-              "date_to": {
-                "type": "string",
-                "description": "Payment date range to"
-              },
-              "amount_from": {
-                "type": "number",
-                "format": "double",
-                "description": "Amount range from"
-              },
-              "amount_to": {
-                "type": "number",
-                "format": "double",
-                "description": "Amount range to"
-              },
-              "currency": {
-                "type": "string",
-                "minLength": 3,
-                "maxLength": 3,
-                "description": "Currency ISO code must be 3 characters long."
-              },
-              "offset": {
-                "type": "integer",
-                "format": "int32",
-                "minimum": 0,
-                "maximum": 1000000,
-                "description": "Page offset. Zero (0) would show results from the beginning of the record set. Offset can be used for paging functions."
-              },
-              "limit": {
-                "type": "integer",
-                "format": "int32",
-                "minimum": 0,
-                "maximum": 100,
-                "description": "How many records would you like the API to return."
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "required": [],
-        "additionalProperties": false
-      }
-    },
-    {
       "name": "quickfile_rest_supplier_search",
-      "operationId": "Supplier_Search",
+      "operationId": "SupplierSearch",
       "group": "Supplier",
       "summary": "Retrieve supplier records based on a set of search parameters",
       "method": "GET",
@@ -5006,7 +4997,7 @@
     },
     {
       "name": "quickfile_rest_supplier_update",
-      "operationId": "Supplier_Update",
+      "operationId": "SupplierUpdate",
       "group": "Supplier",
       "summary": "Update a supplier record",
       "method": "PUT",
@@ -5108,8 +5099,7 @@
           }
         },
         "required": [
-          "pathParams",
-          "body"
+          "pathParams"
         ],
         "additionalProperties": false
       }
