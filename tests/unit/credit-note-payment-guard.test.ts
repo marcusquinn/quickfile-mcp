@@ -73,7 +73,7 @@ describe("credit notes and payment guard", () => {
           { id: 2, amount: 100, date: "2026-11-21", notes: "secret" },
         ],
       });
-    const result = await handleRestTool("quickfile_rest_client_payment_post", {
+    const result = await handleRestTool("quickfile_rest_payments_client_post", {
       account: "evergreen",
       body: payment,
     });
@@ -101,7 +101,7 @@ describe("credit notes and payment guard", () => {
       .mockResolvedValueOnce({ data: [{ id: 42 }] })
       .mockResolvedValueOnce({ data: [{ id: 1, amount: 55 }] })
       .mockResolvedValueOnce({ id: 77 });
-    const ok = await handleRestTool("quickfile_rest_client_payment_post", {
+    const ok = await handleRestTool("quickfile_rest_payments_client_post", {
       account: "evergreen",
       body: payment,
     });
@@ -113,7 +113,7 @@ describe("credit notes and payment guard", () => {
 
     request.mockClear();
     request.mockResolvedValueOnce({ id: 78 });
-    await handleRestTool("quickfile_rest_client_payment_post", {
+    await handleRestTool("quickfile_rest_payments_client_post", {
       account: "evergreen",
       allow_new_bank_line: true,
       body: payment,

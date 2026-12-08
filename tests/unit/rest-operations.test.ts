@@ -33,20 +33,20 @@ describe("generated REST v2 operations", () => {
   it("includes schema areas that were absent from curated tools", () => {
     const names = new Set(restTools.map((tool) => tool.name));
     expect(names.has("quickfile_rest_client_new_dd_collection")).toBe(true);
-    expect(names.has("quickfile_rest_document_upload_general")).toBe(true);
+    expect(names.has("quickfile_rest_documents_general")).toBe(true);
     expect(names.has("quickfile_rest_inventory_post")).toBe(true);
     expect(names.has("quickfile_rest_journal_post")).toBe(true);
-    expect(names.has("quickfile_rest_ledger_search")).toBe(true);
-    expect(names.has("quickfile_rest_project_create")).toBe(true);
-    expect(names.has("quickfile_rest_purchase_order_post_order")).toBe(true);
+    expect(names.has("quickfile_rest_ledgers_search")).toBe(true);
+    expect(names.has("quickfile_rest_projects_create")).toBe(true);
+    expect(names.has("quickfile_rest_purchase_orders_post")).toBe(true);
   });
 
   it("classifies generated reads and writes fail closed", () => {
-    expect(requiresConfirmation("quickfile_rest_ledger_search")).toBe(false);
+    expect(requiresConfirmation("quickfile_rest_ledgers_search")).toBe(false);
     expect(requiresConfirmation("quickfile_rest_journal_post")).toBe(true);
 
     const readTool = allTools.find(
-      (tool) => tool.name === "quickfile_rest_ledger_search",
+      (tool) => tool.name === "quickfile_rest_ledgers_search",
     );
     const writeTool = allTools.find(
       (tool) => tool.name === "quickfile_rest_journal_post",
@@ -71,7 +71,7 @@ describe("generated REST v2 operations", () => {
   });
 
   it("maps exact query fields to a GET request", async () => {
-    await handleToolCall("quickfile_rest_ledger_search", {
+    await handleToolCall("quickfile_rest_ledgers_search", {
       account: "business",
       query: { nominal_code: 4000, limit: 10 },
     });
@@ -98,7 +98,7 @@ describe("generated REST v2 operations", () => {
   });
 
   it("builds multipart form data for general document uploads", async () => {
-    await handleToolCall("quickfile_rest_document_upload_general", {
+    await handleToolCall("quickfile_rest_documents_general", {
       account: "business",
       confirmed: true,
       formData: {

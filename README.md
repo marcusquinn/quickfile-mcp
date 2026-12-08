@@ -180,7 +180,7 @@ quickfile call quickfile_invoice_search --account business \
   --input '{"status":"PAID","returnCount":10}'
 
 # Use exact REST field names for any published v2 operation
-quickfile call quickfile_rest_ledger_search --account business \
+quickfile call quickfile_rest_ledgers_search --account business \
   --input '{"query":{"nominal_code":4000,"limit":10}}'
 ```
 
@@ -220,7 +220,7 @@ Invoice creation supports invoice and estimate types; credit notes use
 edit is delete and re-create, and tagging an existing bank line or deleting a
 bank transaction is web app only. Payments with a bank nominal are refused when
 an untagged bank line of the same amount exists within 7 days, unless
-`allow_new_bank_line: true`. `quickfile_rest_invoice_put` replaces every line,
+`allow_new_bank_line: true`. `quickfile_rest_invoices_put` replaces every line,
 so line IDs change after any edit. The
 REST v2 schema now publishes estimate status changes (accept, decline, draft),
 estimate-to-invoice conversion, and single or batch invoice sending. These are
