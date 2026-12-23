@@ -38,8 +38,8 @@ Call `quickfile_system_capabilities` for this list at runtime.
 | Need | Supported path |
 |---|---|
 | Credit note | `quickfile_credit_note_create` (`void`, `refund`, `hold`); legacy `CREDIT` invoice type returns HTTP 400 and is removed |
-| Edit invoice line | `quickfile_rest_invoice_put` replaces every line, so all line IDs change; re-send unchanged lines |
-| Record payment | `quickfile_rest_client_payment_post`; with a bank nominal it always creates a new bank line. Guard refuses if an untagged line of the same amount is within 7 days; override with `allow_new_bank_line: true` |
+| Edit invoice line | `quickfile_rest_invoices_put` replaces every line, so all line IDs change; re-send unchanged lines |
+| Record payment | `quickfile_rest_payments_client_post` / `quickfile_rest_payments_supplier_post`; with a bank nominal it always creates a new bank line. Guard refuses if an untagged line of the same amount is within 7 days; override with `allow_new_bank_line: true` |
 | Edit payment | Not available: delete and re-create |
 | Tag existing bank line | Web app only (Bank > untagged > tag) |
 | Delete bank transaction | Web app only |
