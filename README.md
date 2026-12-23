@@ -21,7 +21,7 @@ multi-account selection.
 
 ## Features
 
-- 116 tools: 37 curated operations plus exact coverage of all 79 operations in
+- 118 tools: 39 curated operations plus exact coverage of all 79 operations in
   QuickFile's published REST v2 schema
 - QuickFile beta REST API bearer-token authentication
 - Multiple QuickFile entities in one MCP process

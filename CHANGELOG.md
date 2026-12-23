@@ -7,17 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-23
+
+### Added
+
+- Added `quickfile_credit_note_create` for creating `void`, `refund`, and `hold`
+  credit notes through REST v2 with read-back verification (#172).
+- Added `quickfile_system_capabilities` to report supported operations,
+  known QuickFile REST v2 limitations, and usage notes at runtime (118 tools in
+  total: 39 curated plus 79 generated REST v2 operations) (#172).
+- Added a duplicate-bank-line guard to `quickfile_rest_payments_client_post` and
+  `quickfile_rest_payments_supplier_post` that refuses posting when an untagged
+  bank transaction of the same amount exists within 7 days unless
+  `allow_new_bank_line: true` is supplied (#172).
+- Added weekly `REST Spec Drift` tracking to detect published QuickFile REST v2
+  schema changes (#161).
+
+### Changed
+
+- **Breaking:** Regenerated `src/generated/rest-operations.json` against
+  QuickFile's updated Swagger 2.0 v2 schema, which renamed `operationId`s for 35
+  of 79 generated `quickfile_rest_*` tools (for example,
+  `quickfile_rest_client_payment_post` is now
+  `quickfile_rest_payments_client_post`, `quickfile_rest_supplier_payment_post`
+  is now `quickfile_rest_payments_supplier_post`, `quickfile_rest_invoice_put`
+  is now `quickfile_rest_invoices_put`, `quickfile_rest_ledger_search` is now
+  `quickfile_rest_ledgers_search`, `quickfile_rest_document_upload_*` are now
+  `quickfile_rest_documents_*`, and `quickfile_rest_bank_*` are now
+  `quickfile_rest_banks_*`). Updated payment guards, capability metadata,
+  documentation, and unit tests to match (#178).
+- **Breaking:** Removed the unsupported legacy `CREDIT` invoice type from
+  `quickfile_invoice_search` and `quickfile_invoice_create` (QuickFile REST v2
+  returns HTTP 400); use `quickfile_credit_note_create` instead (#172).
+
 ### Fixed
 
-- Fixed the `REST Spec Drift` check failing because the published schema no
-  longer includes `host`; the generator now rejects only a different host.
-- Regenerated the REST snapshot: the published schema renamed operation IDs, so
-  several generated tool names changed (for example
-  `quickfile_rest_client_payment_post` is now
-  `quickfile_rest_payments_client_post`, and `quickfile_rest_invoice_put` is now
-  `quickfile_rest_invoices_put`).
-- The published schema dropped the multipart fields of the three document
-  upload operations; the generator re-declares them so uploads keep working.
+- Fixed the `REST Spec Drift` check failing because QuickFile's published schema
+  no longer includes `host`; the generator now rejects only a mismatched host
+  (#178).
+- Re-declared the multipart `formData` fields of the three document upload
+  operations (`/documents/general`, `/documents/receipt`, `/documents/sales`)
+  when the published schema omits them so uploads keep working (#178).
 
 ## [4.1.0] - 2026-10-09
 
