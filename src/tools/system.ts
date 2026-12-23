@@ -14,7 +14,7 @@ export const capabilityMatrix = {
   supported: [
     "Invoices/estimates: create, get, search, send, PDF, delete",
     "Credit notes: quickfile_credit_note_create (void, refund, hold)",
-    "Payments: quickfile_rest_client_payment_post / quickfile_rest_supplier_payment_post (guarded against duplicate bank lines)",
+    "Payments: quickfile_rest_payments_client_post / quickfile_rest_payments_supplier_post (guarded against duplicate bank lines)",
     "Bank: list accounts, balances, search transactions (tagged/untagged), create transaction",
     "Everything else published in REST v2: quickfile_rest_* tools",
   ],
@@ -25,7 +25,7 @@ export const capabilityMatrix = {
     "Search credit notes via invoice search: CREDIT type returns HTTP 400",
   ],
   notes: [
-    "quickfile_rest_invoice_put replaces every line, so all line IDs change after any edit; re-send unchanged lines alongside the edited one.",
+    "quickfile_rest_invoices_put replaces every line, so all line IDs change after any edit; re-send unchanged lines alongside the edited one.",
     "Payments with a bank nominal_code always create a new bank transaction.",
   ],
 };

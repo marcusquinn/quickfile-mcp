@@ -185,8 +185,83 @@ function parameterSection(parameters, location, definitions) {
   };
 }
 
-function buildInputSchema(operation, definitions) {
-  const parameters = operation.parameters ?? [];
+// GH#177: the published v2 schema dropped the multipart form parameters from
+// the three document upload operations (no `parameters` and no `consumes`), so
+// regeneration would leave them unable to send a file. Re-declare the fields
+// that were previously published, and only when the spec declares none.
+const UPLOAD_FILE = {
+  name: "file",
+  in: "formData",
+  type: "file",
+  required: true,
+  description: "Receipt image",
+};
+const UPLOAD_FORM_PARAMETERS = {
+  "/documents/general": [
+    UPLOAD_FILE,
+    {
+      name: "collection_name",
+      in: "formData",
+      type: "string",
+      description:
+        "The Doc Management folder to which the file will be uploaded.",
+    },
+  ],
+  "/documents/receipt": [
+    UPLOAD_FILE,
+    {
+      name: "purchase_id",
+      in: "formData",
+      type: "integer",
+      description:
+        "If supplied the document will be attached to the supplied purchase ID. When absent the document will appear in the Receipt Hub untagged.",
+    },
+    {
+      name: "capture_date",
+      in: "formData",
+      type: "string",
+      required: true,
+      description:
+        "A date time object representing when the receipt image was captured. Expected format: yyyy-MM-dd",
+    },
+    {
+      name: "receipt_name",
+      in: "formData",
+      type: "string",
+      description:
+        "Optional name value assigned to the receipt for easy identification while untagged.",
+    },
+  ],
+  "/documents/sales": [
+    UPLOAD_FILE,
+    {
+      name: "invoice_id",
+      in: "formData",
+      type: "integer",
+      required: true,
+      description:
+        "The associated ID for the sales invoice you would like to attach to.",
+    },
+    {
+      name: "notes",
+      in: "formData",
+      type: "string",
+      description: "Optional notes.",
+    },
+  ],
+};
+
+function effectiveParameters(operation, path, method) {
+  const declared = operation.parameters ?? [];
+  const fallback = UPLOAD_FORM_PARAMETERS[path];
+  if (method === "post" && fallback && declared.length === 0) {
+    return fallback;
+  }
+  return declared;
+}
+
+function buildInputSchema(operation, definitions, path, method) {
+  const parameters = effectiveParameters(operation, path, method);
   const properties = {};
   const required = [];
   for (const [location, property] of [
@@ -223,7 +298,9 @@ function buildManifest(schema) {
   if (schema.swagger !== "2.0" || schema.info?.version !== "v2") {
     throw new Error("Expected the QuickFile Swagger 2.0 v2 schema");
   }
-  if (schema.host !== "api-beta.quickfile.co.uk") {
+  // The published schema omitted `host` (GH#177); only reject a host that is
+  // present and different, since the base URL is fixed in the client.
+  if (schema.host !== undefined && schema.host !== "api-beta.quickfile.co.uk") {
     throw new Error(`Unexpected QuickFile API host: ${schema.host}`);
   }
 
@@ -241,7 +318,7 @@ function buildManifest(schema) {
         summary: cleanText(operation.summary || operation.operationId),
         method: method.toUpperCase(),
         path,
-        inputSchema: buildInputSchema(operation, definitions),
+        inputSchema: buildInputSchema(operation, definitions, path, method),
       });
     }
   }

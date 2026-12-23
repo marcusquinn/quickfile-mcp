@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the `REST Spec Drift` check failing because the published schema no
+  longer includes `host`; the generator now rejects only a different host.
+- Regenerated the REST snapshot: the published schema renamed operation IDs, so
+  several generated tool names changed (for example
+  `quickfile_rest_client_payment_post` is now
+  `quickfile_rest_payments_client_post`, and `quickfile_rest_invoice_put` is now
+  `quickfile_rest_invoices_put`).
+- The published schema dropped the multipart fields of the three document
+  upload operations; the generator re-declares them so uploads keep working.
+
 ## [4.1.0] - 2026-10-09
 
 ### Added
