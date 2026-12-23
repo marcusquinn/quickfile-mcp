@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Raised `@modelcontextprotocol/sdk` to `^1.32.3`, upgraded `zod` to `^4.6.7`
+  (updating `ZodError.issues` handling in `src/tools/schemas.ts`), and refreshed
+  transitive dependencies (`cross-spawn`, `proxy-addr`, `body-parser`,
+  `@hono/node-server`, `hono`, `fast-uri`, `ip-address`, `qs`) to resolve all 10
+  production `npm audit --omit=dev` vulnerabilities (#184).
+
 ## [5.0.0] - 2026-12-23
 
 ### Added

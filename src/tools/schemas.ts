@@ -184,8 +184,8 @@ export function validateArgs<T extends z.ZodTypeAny>(
 ): z.infer<T> {
   const result = schema.safeParse(args);
   if (!result.success) {
-    const errors = result.error.errors
-      .map((e) => `${e.path.join('.')}: ${e.message}`)
+    const errors = result.error.issues
+      .map((e) => `${e.path.map(String).join('.')}: ${e.message}`)
       .join('; ');
     throw new Error(`Validation error: ${errors}`);
   }
@@ -201,8 +201,8 @@ export function validateArgsSafe<T extends z.ZodTypeAny>(
 ): { success: true; data: z.infer<T> } | { success: false; error: string } {
   const result = schema.safeParse(args);
   if (!result.success) {
-    const errors = result.error.errors
-      .map((e) => `${e.path.join('.')}: ${e.message}`)
+    const errors = result.error.issues
+      .map((e) => `${e.path.map(String).join('.')}: ${e.message}`)
       .join('; ');
     return { success: false, error: `Validation error: ${errors}` };
   }
