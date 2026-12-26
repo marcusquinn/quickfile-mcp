@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { getApiClient } from "../../src/api/client";
 import {
   allTools,
@@ -135,7 +136,10 @@ interface GeneratedManifest {
   }>;
 }
 
-const { buildManifest } = require("../../scripts/generate-rest-operations.cjs") as {
+const loadModule = createRequire(__filename);
+const { buildManifest } = loadModule(
+  "../../scripts/generate-rest-operations.cjs",
+) as {
   buildManifest: (schema: Record<string, unknown>) => GeneratedManifest;
 };
 
