@@ -117,3 +117,111 @@ describe("generated REST v2 operations", () => {
     expect((options.form.get("file") as File).name).toBe("evidence.txt");
   });
 });
+
+interface GeneratedManifest {
+  source: string;
+  schemaVersion: string;
+  operationCount: number;
+  operationsSha256: string;
+  operations: Array<{
+    name: string;
+    operationId: string;
+    method: string;
+    path: string;
+    inputSchema: {
+      properties: Record<string, unknown>;
+      required: string[];
+    };
+  }>;
+}
+
+const { buildManifest } = require("../../scripts/generate-rest-operations.cjs") as {
+  buildManifest: (schema: Record<string, unknown>) => GeneratedManifest;
+};
+
+describe("REST OpenAPI generator manifest validation", () => {
+  const baseSchema = () => ({
+    swagger: "2.0",
+    info: { version: "v2" },
+    paths: {
+      "/ledgers": {
+        get: {
+          operationId: "LedgersSearch",
+          tags: ["Ledgers"],
+          summary: "Search ledgers",
+          parameters: [],
+        },
+      },
+    },
+  });
+
+  it("accepts a Swagger 2.0 v2 schema with no host field", () => {
+    const manifest = buildManifest(baseSchema());
+
+    expect(manifest.schemaVersion).toBe("v2");
+    expect(manifest.operationCount).toBe(1);
+    expect(manifest.operations[0]?.name).toBe("quickfile_rest_ledgers_search");
+  });
+
+  it("accepts a schema with the expected QuickFile beta API host", () => {
+    const manifest = buildManifest({
+      ...baseSchema(),
+      host: "api-beta.quickfile.co.uk",
+    });
+
+    expect(manifest.operationCount).toBe(1);
+  });
+
+  it("rejects a schema with an unexpected host", () => {
+    expect(() =>
+      buildManifest({
+        ...baseSchema(),
+        host: "api.example.com",
+      }),
+    ).toThrow("Unexpected QuickFile API host: api.example.com");
+
+    expect(() =>
+      buildManifest({
+        ...baseSchema(),
+        host: "",
+      }),
+    ).toThrow("Unexpected QuickFile API host: ");
+  });
+
+  it("rejects schemas with unexpected swagger or API version", () => {
+    expect(() =>
+      buildManifest({
+        ...baseSchema(),
+        swagger: "3.0",
+      }),
+    ).toThrow("Expected the QuickFile Swagger 2.0 v2 schema");
+
+    expect(() =>
+      buildManifest({
+        ...baseSchema(),
+        info: { version: "v1" },
+      }),
+    ).toThrow("Expected the QuickFile Swagger 2.0 v2 schema");
+  });
+
+  it("restores multipart formData parameters for host-less upload operations when omitted", () => {
+    const manifest = buildManifest({
+      swagger: "2.0",
+      info: { version: "v2" },
+      paths: {
+        "/documents/general": {
+          post: {
+            operationId: "DocumentsGeneral",
+            tags: ["Documents"],
+            summary: "Upload general document",
+          },
+        },
+      },
+    });
+
+    const op = manifest.operations[0];
+    expect(op?.name).toBe("quickfile_rest_documents_general");
+    expect(op?.inputSchema.required).toEqual(["formData"]);
+    expect(op?.inputSchema.properties).toHaveProperty("formData");
+  });
+});

@@ -375,9 +375,15 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  process.stderr.write(
-    `${error instanceof Error ? error.message : "REST schema generation failed"}\n`,
-  );
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error) => {
+    process.stderr.write(
+      `${error instanceof Error ? error.message : "REST schema generation failed"}\n`,
+    );
+    process.exitCode = 1;
+  });
+}
+
+module.exports = {
+  buildManifest,
+};
