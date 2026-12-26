@@ -143,8 +143,8 @@ const { buildManifest } = loadModule(
   buildManifest: (schema: Record<string, unknown>) => GeneratedManifest;
 };
 
-describe("REST OpenAPI generator manifest validation", () => {
-  const baseSchema = () => ({
+function createBaseSchema(): Record<string, unknown> {
+  return {
     swagger: "2.0",
     info: { version: "v2" },
     paths: {
@@ -157,10 +157,12 @@ describe("REST OpenAPI generator manifest validation", () => {
         },
       },
     },
-  });
+  };
+}
 
+describe("REST OpenAPI generator manifest validation", () => {
   it("accepts a Swagger 2.0 v2 schema with no host field", () => {
-    const manifest = buildManifest(baseSchema());
+    const manifest = buildManifest(createBaseSchema());
 
     expect(manifest.schemaVersion).toBe("v2");
     expect(manifest.operationCount).toBe(1);
@@ -169,7 +171,7 @@ describe("REST OpenAPI generator manifest validation", () => {
 
   it("accepts a schema with the expected QuickFile beta API host", () => {
     const manifest = buildManifest({
-      ...baseSchema(),
+      ...createBaseSchema(),
       host: "api-beta.quickfile.co.uk",
     });
 
@@ -179,14 +181,14 @@ describe("REST OpenAPI generator manifest validation", () => {
   it("rejects a schema with an unexpected host", () => {
     expect(() =>
       buildManifest({
-        ...baseSchema(),
+        ...createBaseSchema(),
         host: "api.example.com",
       }),
     ).toThrow("Unexpected QuickFile API host: api.example.com");
 
     expect(() =>
       buildManifest({
-        ...baseSchema(),
+        ...createBaseSchema(),
         host: "",
       }),
     ).toThrow("Unexpected QuickFile API host: ");
@@ -195,14 +197,14 @@ describe("REST OpenAPI generator manifest validation", () => {
   it("rejects schemas with unexpected swagger or API version", () => {
     expect(() =>
       buildManifest({
-        ...baseSchema(),
+        ...createBaseSchema(),
         swagger: "3.0",
       }),
     ).toThrow("Expected the QuickFile Swagger 2.0 v2 schema");
 
     expect(() =>
       buildManifest({
-        ...baseSchema(),
+        ...createBaseSchema(),
         info: { version: "v1" },
       }),
     ).toThrow("Expected the QuickFile Swagger 2.0 v2 schema");
