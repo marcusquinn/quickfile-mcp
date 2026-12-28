@@ -228,6 +228,25 @@ describe("REST OpenAPI generator manifest validation", () => {
     const op = manifest.operations[0];
     expect(op?.name).toBe("quickfile_rest_documents_general");
     expect(op?.inputSchema.required).toEqual(["formData"]);
-    expect(op?.inputSchema.properties).toHaveProperty("formData");
+    expect(op?.inputSchema.properties.formData).toMatchObject({
+      type: "object",
+      required: ["file"],
+      additionalProperties: false,
+      properties: {
+        file: {
+          type: "object",
+          required: ["fileName", "fileData"],
+          additionalProperties: false,
+          properties: {
+            fileName: { type: "string", minLength: 1 },
+            fileData: { type: "string", minLength: 1 },
+            mimeType: { type: "string" },
+          },
+        },
+        collection_name: {
+          type: "string",
+        },
+      },
+    });
   });
 });
